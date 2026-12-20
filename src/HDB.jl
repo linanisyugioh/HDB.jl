@@ -400,7 +400,7 @@ end
 function parse_data(itemdata::Union{HDataItem,HCodeInfo}, struct_type::DataType)
     p = Ptr{UInt8}(itemdata.data)   # Cptr{...} -> Ptr{UInt8}
     p == C_NULL && throw(ArgumentError("data pointer is NULL"))
-    return unsafe_load(Ptr{struct_type}(p))
+    return parse_data(p, struct_type)
 end
 
 """
