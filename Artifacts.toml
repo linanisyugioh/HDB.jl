@@ -1,20 +1,17 @@
-# Artifacts.toml
 [[hdb_library]]
 arch = "x86_64"
-git-tree-sha1 = "21b8bf913c85aa8e10c6499d4cebdee9be13065a"
-lazy = false
+git-tree-sha1 = "177cb1113f48bfd0a340b2c6b4406d73736bf919"
 os = "windows"
 
     [[hdb_library.download]]
-    sha256 = "a3db018d2849a577187dafe1571de9d418cf4d93d77e648239e9f29e845d8f4f"
-    url = "https://github.com/linanisyugioh/HDB.jl/releases/download/v0.1.0/hdb_windows_x64.tar.gz"
-
+    sha256 = "cb296d5b175f25e8bd181cac39c107fc3eb452d0867200c9a065b4e49b8e422c"
+    url = "https://github.com/linanisyugioh/HDB.jl/releases/download/v0.2.0/hdb_windows_x64.tar.gz"
 [[hdb_library]]
 arch = "x86_64"
-git-tree-sha1 = "f065695bdb5892dea62d81239d7a1970977889da"
-lazy = false
+git-tree-sha1 = "db5dbe49cbc10eb3e3be35357e6b9fa23811e444"
+libc = "glibc"
 os = "linux"
 
     [[hdb_library.download]]
-    sha256 = "31aa4b556c4c85ab6d6553f66958553d28e59107280b34b168894e8cc7cd24d6"
-    url = "https://github.com/linanisyugioh/HDB.jl/releases/download/v0.1.0/hdb_linux_x64.tar.gz"
+    sha256 = "76f205edb34707c973cca89e6f3a073603e880295c56ae4db8a161cef091bd77"
+    url = "https://github.com/linanisyugioh/HDB.jl/releases/download/v0.2.0/hdb_linux_x64.tar.gz"
