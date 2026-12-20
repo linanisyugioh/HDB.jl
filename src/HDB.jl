@@ -3,8 +3,6 @@ using Dates
 using StringEncodings
 using CBinding
 using Pkg.Artifacts
-# 创建CBinding编译上下文，generate_cstruct 中的 c"..." 绑定依赖它
-c``
 using FinancialStruct
 using FinancialStruct: HRetCode, HFileAccFlag, HFieldType, HFieldEncodeOp, HFieldFlag,
     HClientCreateFileOption, HClientReadTaskOption, HRingFlushMode, HRingReadStartMode,
@@ -37,13 +35,22 @@ function __init__()
     if !isfile(lib) || !isfile(clientlib)
         @error "HDB library files not found. Please make sure the package is installed correctly."
     end
+end
 
-    # CBinding 的编译上下文只存在于当前进程，从预编译缓存加载模块时不会重新创建，
-    # 这里在运行时重新创建，保证 generate_cstruct 中动态生成的 c"..." 绑定可用
+# CBinding 编译上下文不在预编译时创建（否则下游包预编译期间加载 HDB 会报
+# "Evaluation into the closed module HDB"），而是在首次调用 generate_cstruct 时
+# 于运行时惰性创建，并注入 <stdint.h> 供生成的 c"..." 绑定使用。
+const _CTX_INIT_DONE = Ref(false)
+function _ensure_c_context()
+    _CTX_INIT_DONE[] && return nothing
     if CBinding.getcontext(@__MODULE__) === nothing
+        # 注意：必须分两次 eval。宏在整块执行前统一展开，若放在同一块里
+        # @c_str 会在 @c_cmd 建立上下文之前展开而报 "Compiler context not created"。
         Core.eval(@__MODULE__, :(CBinding.@c_cmd ""))
         Core.eval(@__MODULE__, :(CBinding.@c_str "#include <stdint.h>"))
     end
+    _CTX_INIT_DONE[] = true
+    return nothing
 end
 
 # ---------------------------------------------------------------------------
@@ -302,6 +309,7 @@ end
  * @return date_types_tuple  返回类型变量组成的元组，顺序与data_types一致
 """
 function generate_cstruct(data_types::Vector{HDataType}, len::Integer)::Tuple{Vararg{DataType}}
+    _ensure_c_context()
     md_type_vector = Vector{DataType}(undef, len)
     structdefine = "begin\nc\";\n#pragma pack(push, 1)\n"
     type_names = String[]
@@ -330,6 +338,7 @@ end
  * @return                  返回生成的数据类型
 """
 function generate_cstruct(data_type::HDataType)
+    _ensure_c_context()
     type_name, s = _cstruct_define(data_type)
     structdefine = string("begin\nc\";\n#pragma pack(push, 1)\n", s,
         "#pragma pack(pop)\"\n", type_name, " = c\"struct t_", type_name, "_HDB\"\nend")
